@@ -1,0 +1,460 @@
+{
+  "title": "Sensor de temperatura Dashboard",
+  "name": "Sensor de temperatura Dashboard",
+  "image": null,
+  "mobileHide": false,
+  "mobileOrder": null,
+  "configuration": {
+    "timewindow": {
+      "selectedTab": 1,
+      "history": {
+        "historyType": 0,
+        "timewindowMs": 3600000
+      },
+      "aggregation": {
+        "type": "NONE",
+        "limit": 25000
+      }
+    },
+    "settings": {
+      "stateControllerId": "entity",
+      "showTitle": false,
+      "showDashboardsSelect": true,
+      "showEntitiesSelect": true,
+      "showDashboardTimewindow": true,
+      "showDashboardExport": true,
+      "toolbarAlwaysOpen": true
+    },
+    "widgets": {
+      "bf6e9638-1a07-4e95-b2d4-20aa7c3ac6f2": {
+        "sizeX": 0,
+        "sizeY": 0,
+        "row": 0,
+        "col": 0,
+        "config": {
+          "configMode": "basic",
+          "title": "Sensor Details",
+          "showTitle": false,
+          "dropShadow": false,
+          "enableFullscreen": false,
+          "enableDataExport": false,
+          "padding": "10px",
+          "borderRadius": "8px",
+          "widgetStyle": {
+            "box-shadow": "0px 2px 4px 0px #00000024;"
+          },
+          "actions": {},
+          "settings": {
+            "useMarkdownTextFunction": false,
+            "markdownTextPattern": "<div class=\"value-block flex flex-col justify-between gap-2\"><div class=\"flex flex-1\"><span class=\"title\">Sensor Details</span></div><div class=\"flex flex-col justify-between gap-1\"><div class=\"flex flex-row justify-between\"><span class=\"label\">Status</span><span class=\"value\" [ngClass]=\"${Status} ? 'active' : 'inactive'\" [innerText]=\"${Status} ? 'Online' : 'Offline'\"></span></div><div class=\"flex flex-row justify-between\"><span class=\"label\">Last Activity</span><span class=\"value\">${Last Activity}</span></div></div></div>",
+            "applyDefaultMarkdownStyle": false,
+            "markdownCss": ".label { font-weight: 400; font-size: 16px; line-height: 21px; letter-spacing: 0.2px; color: #424242; } .value { padding: 4px; font-weight: 500; font-size: 16px; line-height: 21px; letter-spacing: 0.2px; color: #212121; } .title { font-weight: 600; font-size: 18px; line-height: 21px; letter-spacing: 0.2px; color: #212121; } .value-block { height: 100%; } .active { border-radius: 6px; background: #303F9F; color: #E8EAF6; } .inactive { border-radius: 6px; background: #F5F5F5; color: #757575; }"
+          },
+          "datasources": [
+            {
+              "type": "entity",
+              "dataKeys": [
+                {
+                  "name": "active",
+                  "label": "Status",
+                  "type": "attribute",
+                  "color": "var(--tb-primary-500)",
+                  "settings": {}
+                },
+                {
+                  "name": "lastActivityTime",
+                  "label": "Last Activity",
+                  "type": "attribute",
+                  "color": "var(--tb-primary-500)",
+                  "settings": {},
+                  "usePostProcessing": true,
+                  "postFuncBody": "var friendlyTime = moment(value).format('DD.MM.YYYY HH:mm'); return friendlyTime;"
+                }
+              ],
+              "entityAliasId": "0173807a-7cec-48e5-b095-bd13dab61ab3"
+            }
+          ]
+        },
+        "id": "bf6e9638-1a07-4e95-b2d4-20aa7c3ac6f2",
+        "typeFullFqn": "system.cards.markdown_card",
+        "type": "latest"
+      },
+      "5866ca11-7b4a-4081-936a-16999bde7442": {
+        "sizeX": 0,
+        "sizeY": 0,
+        "row": 0,
+        "col": 0,
+        "config": {
+          "configMode": "basic",
+          "title": "Current Temperature",
+          "showTitle": false,
+          "dropShadow": false,
+          "enableFullscreen": false,
+          "enableDataExport": false,
+          "padding": "0px",
+          "margin": "0px",
+          "borderRadius": "8px",
+          "widgetStyle": {
+            "box-shadow": "0px 2px 4px 0px #00000024;"
+          },
+          "widgetCss": "tb-icon {\n  display: inline-flex;\n  justify-content: center;\n  align-items: center;\n  border-radius: 50%;\n  width: 40px!important;\n  height: 40px!important;\n  background-color: var(--tb-primary-50);\n}\n\n.tb-value-card-icon-row {\n    width: 50%;\n    justify-content: space-between;\n}\n",
+          "units": "°C",
+          "decimals": 1,
+          "actions": {},
+          "settings": {
+            "layout": "horizontal",
+            "showLabel": true,
+            "labelColor": {
+              "type": "constant",
+              "color": "#000000DE"
+            },
+            "showIcon": true,
+            "icon": "thermostat",
+            "iconColor": {
+              "type": "constant",
+              "color": "var(--tb-primary-500)"
+            },
+            "iconSize": 24,
+            "iconSizeUnit": "px",
+            "valueColor": {
+              "type": "constant",
+              "color": "#000000DE"
+            },
+            "valueFont": {
+              "size": 30
+            },
+            "labelFont": {
+              "size": 20
+            },
+            "showDate": false,
+            "autoScale": true
+          },
+          "datasources": [
+            {
+              "type": "entity",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "label": "Temperature",
+                  "type": "timeseries",
+                  "color": "var(--tb-primary-500)",
+                  "settings": {}
+                }
+              ],
+              "entityAliasId": "0173807a-7cec-48e5-b095-bd13dab61ab3"
+            }
+          ]
+        },
+        "id": "5866ca11-7b4a-4081-936a-16999bde7442",
+        "typeFullFqn": "system.cards.horizontal_value_card",
+        "type": "latest"
+      },
+      "0d5547a2-5265-4808-9e60-e164607e08f3": {
+        "sizeX": 0,
+        "sizeY": 0,
+        "row": 0,
+        "col": 0,
+        "config": {
+          "configMode": "basic",
+          "title": "Temperature Gauge",
+          "titleFont": {
+            "size": 21,
+            "sizeUnit": "px",
+            "weight": "500",
+            "lineHeight": "22px"
+          },
+          "showTitle": false,
+          "dropShadow": false,
+          "enableFullscreen": false,
+          "enableDataExport": false,
+          "borderRadius": "8px",
+          "widgetStyle": {
+            "box-shadow": "0px 2px 4px 0px #00000024;"
+          },
+          "units": "°C",
+          "decimals": 1,
+          "actions": {},
+          "settings": {
+            "minValue": -40,
+            "maxValue": 60,
+            "gaugeType": "arc",
+            "showTitle": true,
+            "title": "Temperature Gauge",
+            "titleFont": {
+              "color": "#000000DE"
+            },
+            "labelFont": {},
+            "valueFont": {},
+            "minMaxFont": {},
+            "showMinMax": false,
+            "barColor": {
+              "type": "constant",
+              "color": "#4CAF50"
+            },
+            "showValue": true
+          },
+          "datasources": [
+            {
+              "type": "entity",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "label": "Temperature",
+                  "type": "timeseries",
+                  "color": "#000000DE",
+                  "settings": {}
+                }
+              ],
+              "entityAliasId": "0173807a-7cec-48e5-b095-bd13dab61ab3"
+            }
+          ]
+        },
+        "id": "0d5547a2-5265-4808-9e60-e164607e08f3",
+        "typeFullFqn": "system.digital_gauges.simple_gauge_justgage",
+        "type": "latest"
+      },
+      "6db8b6b5-7f21-40d3-9eed-5027735cc36a": {
+        "sizeX": 0,
+        "sizeY": 0,
+        "row": 0,
+        "col": 0,
+        "config": {
+          "configMode": "basic",
+          "title": "Temperature History",
+          "titleFont": {
+            "size": 21,
+            "sizeUnit": "px",
+            "weight": "500",
+            "lineHeight": "22px"
+          },
+          "showTitle": true,
+          "dropShadow": false,
+          "useDashboardTimewindow": true,
+          "padding": "0px",
+          "margin": "0px",
+          "borderRadius": "8px",
+          "widgetStyle": {
+            "box-shadow": "0px 2px 4px 0px #00000024;"
+          },
+          "actions": {},
+          "settings": {
+            "dataZoom": false,
+            "showLegend": false,
+            "legendConfig": {
+              "position": "top",
+              "sortDataKeys": false,
+              "showMin": false,
+              "showMax": false,
+              "showAvg": true,
+              "showTotal": false,
+              "showLatest": false
+            },
+            "xAxis": {
+              "show": true,
+              "position": "bottom"
+            },
+            "yAxis": {
+              "show": true,
+              "position": "left"
+            },
+            "yAxes": {
+              "default": {
+                "id": "default",
+                "label": "Temperature",
+                "position": "left",
+                "min": null,
+                "max": null,
+                "units": "°C",
+                "decimals": 1,
+                "order": 0
+              }
+            }
+          },
+          "datasources": [
+            {
+              "type": "entity",
+              "dataKeys": [
+                {
+                  "name": "temperature",
+                  "label": "Temperature",
+                  "type": "timeseries",
+                  "units": "°C",
+                  "decimals": 1,
+                  "color": "#2196F3",
+                  "settings": {
+                    "yAxisId": "default",
+                    "showLegend": true
+                  }
+                }
+              ],
+              "entityAliasId": "0173807a-7cec-48e5-b095-bd13dab61ab3"
+            }
+          ]
+        },
+        "id": "6db8b6b5-7f21-40d3-9eed-5027735cc36a",
+        "typeFullFqn": "system.time_series_chart",
+        "type": "timeseries"
+      },
+      "03c58009-a22e-4bb8-80e5-3bffd860c4fc": {
+        "sizeX": 0,
+        "sizeY": 0,
+        "row": 0,
+        "col": 0,
+        "config": {
+          "configMode": "basic",
+          "title": "Alarms",
+          "titleFont": {
+            "size": 21,
+            "sizeUnit": "px",
+            "weight": "500",
+            "lineHeight": "22px"
+          },
+          "showTitle": true,
+          "dropShadow": false,
+          "useDashboardTimewindow": true,
+          "padding": "4px",
+          "borderRadius": "8px",
+          "widgetStyle": {
+            "box-shadow": "0px 2px 4px 0px #00000024;"
+          },
+          "actions": {},
+          "settings": {
+            "alarmsTitle": "Alarms",
+            "enableSelection": true,
+            "enableSearch": true
+          },
+          "alarmSource": {
+            "type": "entity",
+            "name": "alarms",
+            "dataKeys": [
+              {
+                "name": "createdTime",
+                "label": "Created Time",
+                "type": "alarm",
+                "color": "var(--tb-primary-500)",
+                "settings": {}
+              },
+              {
+                "name": "originator",
+                "label": "Originator",
+                "type": "alarm",
+                "color": "var(--tb-primary-500)",
+                "settings": {}
+              },
+              {
+                "name": "type",
+                "label": "Type",
+                "type": "alarm",
+                "color": "var(--tb-primary-500)",
+                "settings": {}
+              },
+              {
+                "name": "severity",
+                "label": "Severity",
+                "type": "alarm",
+                "color": "var(--tb-primary-500)",
+                "settings": {}
+              },
+              {
+                "name": "status",
+                "label": "Status",
+                "type": "alarm",
+                "color": "var(--tb-primary-500)",
+                "settings": {}
+              }
+            ],
+            "entityAliasId": "0173807a-7cec-48e5-b095-bd13dab61ab3"
+          },
+          "alarmFilterConfig": {
+            "typeList": [],
+            "statusList": [
+              "ACTIVE"
+            ],
+            "severityList": [
+              "CRITICAL",
+              "MAJOR",
+              "MINOR",
+              "WARNING",
+              "INDETERMINATE"
+            ],
+            "searchPropagatedAlarms": true
+          },
+          "datasources": []
+        },
+        "id": "03c58009-a22e-4bb8-80e5-3bffd860c4fc",
+        "typeFullFqn": "system.alarm_widgets.alarms_table",
+        "type": "alarm"
+      }
+    },
+    "states": {
+      "default": {
+        "name": "Sensor de temperatura Dashboard",
+        "root": true,
+        "layouts": {
+          "main": {
+            "widgets": {
+              "bf6e9638-1a07-4e95-b2d4-20aa7c3ac6f2": {
+                "sizeX": 12,
+                "sizeY": 3,
+                "col": 0,
+                "row": 0
+              },
+              "5866ca11-7b4a-4081-936a-16999bde7442": {
+                "sizeX": 12,
+                "sizeY": 1,
+                "col": 0,
+                "row": 3
+              },
+              "0d5547a2-5265-4808-9e60-e164607e08f3": {
+                "sizeX": 12,
+                "sizeY": 3,
+                "col": 0,
+                "row": 4
+              },
+              "6db8b6b5-7f21-40d3-9eed-5027735cc36a": {
+                "sizeX": 12,
+                "sizeY": 5,
+                "col": 0,
+                "row": 7
+              },
+              "03c58009-a22e-4bb8-80e5-3bffd860c4fc": {
+                "sizeX": 12,
+                "sizeY": 12,
+                "col": 12,
+                "row": 0
+              }
+            },
+            "gridSettings": {
+              "layoutType": "default",
+              "backgroundColor": "#eeeeee",
+              "columns": 24,
+              "margin": 10,
+              "outerMargin": true,
+              "backgroundSizeMode": "100%",
+              "autoFillHeight": true
+            }
+          }
+        }
+      }
+    },
+    "entityAliases": {
+      "0173807a-7cec-48e5-b095-bd13dab61ab3": {
+        "id": "0173807a-7cec-48e5-b095-bd13dab61ab3",
+        "alias": "Device",
+        "filter": {
+          "resolveMultiple": false,
+          "singleEntity": {
+            "entityType": "DEVICE",
+            "id": "32e2f0f0-5c87-11f1-b18f-730fe01d1a05"
+          },
+          "type": "singleEntity"
+        }
+      }
+    },
+    "additionalInfo": {
+      "aiGenerated": true
+    },
+    "filters": {}
+  },
+  "resources": []
+}

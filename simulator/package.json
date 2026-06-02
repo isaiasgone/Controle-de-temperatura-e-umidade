@@ -1,0 +1,13 @@
+{
+  "name": "thingsboard-temperature-simulator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulador MQTT para ESP32, DHT22 e rele no ThingsBoard Cloud.",
+  "main": "thingsboard-simulator.js",
+  "scripts": {
+    "start": "node thingsboard-simulator.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.10.4"
+  }
+}

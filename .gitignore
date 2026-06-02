@@ -1,0 +1,4 @@
+simulator/.env
+node_modules/
+
+.vercel

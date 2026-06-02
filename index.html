@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sistema de Monitoramento de Temperatura MQTT</title>
+    <meta name="description" content="Projeto IoT com ESP32, DHT22, rele e comunicacao MQTT integrada ao ThingsBoard Cloud." />
+    <style>
+      :root {
+        --ink: #172026;
+        --muted: #5d6972;
+        --line: #d7dde2;
+        --panel: #ffffff;
+        --teal: #00796b;
+        --teal-dark: #00574d;
+        --blue: #1e6fb8;
+        --orange: #d95f18;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: #eef3f4;
+        font-family: Arial, Helvetica, sans-serif;
+        line-height: 1.5;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 64px;
+        padding: 12px clamp(18px, 4vw, 56px);
+        color: #ffffff;
+        background: var(--teal-dark);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .mark {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border: 2px solid rgba(255, 255, 255, 0.8);
+        border-radius: 8px;
+        font-weight: 800;
+      }
+
+      .nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .nav a,
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 38px;
+        padding: 0 14px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        border-radius: 6px;
+        color: inherit;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(320px, 520px);
+        gap: clamp(24px, 5vw, 56px);
+        align-items: center;
+        padding: clamp(32px, 7vw, 72px) clamp(18px, 4vw, 56px) 36px;
+        background: linear-gradient(180deg, #00796b 0%, #eef3f4 100%);
+      }
+
+      .hero-copy { color: #ffffff; }
+
+      h1 {
+        margin: 0 0 16px;
+        max-width: 900px;
+        font-size: clamp(34px, 6vw, 64px);
+        line-height: 1.02;
+        letter-spacing: 0;
+      }
+
+      .lead {
+        max-width: 760px;
+        margin: 0 0 24px;
+        font-size: 19px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .primary {
+        color: #ffffff;
+        background: var(--orange);
+        border-color: var(--orange);
+      }
+
+      .secondary {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .dark-link {
+        color: var(--teal-dark);
+        border-color: var(--teal-dark);
+        background: #ffffff;
+      }
+
+      .hero-media,
+      .media-box {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .hero-media {
+        border-color: rgba(255, 255, 255, 0.36);
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+      }
+
+      img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+      }
+
+      main { padding: 0 clamp(18px, 4vw, 56px) 56px; }
+
+      section {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 42px 0;
+      }
+
+      h2 {
+        margin: 0 0 20px;
+        font-size: clamp(26px, 4vw, 38px);
+        line-height: 1.15;
+      }
+
+      h3 {
+        margin: 0 0 8px;
+        font-size: 19px;
+      }
+
+      p { margin: 0 0 14px; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .item {
+        min-height: 154px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .item strong {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--teal-dark);
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 22px;
+        align-items: start;
+      }
+
+      .caption {
+        padding: 12px 14px;
+        color: var(--muted);
+        font-size: 14px;
+        border-top: 1px solid var(--line);
+      }
+
+      .steps {
+        display: grid;
+        gap: 12px;
+        counter-reset: step;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      .step::before {
+        counter-increment: step;
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        color: #ffffff;
+        background: var(--blue);
+        border-radius: 50%;
+        font-weight: 800;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+      }
+
+      th,
+      td {
+        padding: 13px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+      }
+
+      th {
+        background: #e7f3f1;
+        color: var(--teal-dark);
+      }
+
+      tr:last-child td { border-bottom: 0; }
+
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .footer {
+        padding: 28px clamp(18px, 4vw, 56px);
+        color: #ffffff;
+        background: #172026;
+      }
+
+      .footer-inner {
+        max-width: 1180px;
+        margin: 0 auto;
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+
+      code {
+        padding: 2px 5px;
+        border-radius: 4px;
+        background: #e6ecef;
+      }
+
+      .notice {
+        padding: 18px;
+        border: 1px solid #9bd3cc;
+        border-left: 6px solid var(--teal);
+        border-radius: 8px;
+        background: #f0fbf9;
+      }
+
+      @media (max-width: 900px) {
+        .hero,
+        .split,
+        .grid,
+        .gallery {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .nav { justify-content: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">IoT</span>
+        <span>Monitoramento MQTT</span>
+      </div>
+      <nav class="nav" aria-label="Navegacao principal">
+        <a href="#funcionamento">Funcionamento</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#codigo">Codigo</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div class="hero-copy">
+        <h1>Sistema de Monitoramento de Temperatura com MQTT</h1>
+        <p class="lead">
+          Projeto IoT com ESP32, sensor DHT22, modulo rele e ThingsBoard Cloud
+          para envio de telemetria e visualizacao em dashboard.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#dashboard">Ver dashboard</a>
+          <a class="button secondary" href="https://thingsboard.cloud/dashboard/44e56590-5c8b-11f1-8f78-15468f09633f?publicId=c34878a0-5e2a-11f1-ab06-f7fbb5c4dafd" target="_blank" rel="noopener">Abrir painel publico</a>
+          <a class="button secondary" href="#codigo">Ver estrutura</a>
+        </div>
+      </div>
+      <figure class="hero-media">
+        <img src="./assets/dashboard.jpg" alt="Dashboard do ThingsBoard exibindo temperatura" />
+      </figure>
+    </div>
+
+    <main>
+      <section id="funcionamento">
+        <h2>Funcionamento do projeto</h2>
+        <div class="grid">
+          <article class="item">
+            <strong>Sensor</strong>
+            <p>O DHT22 mede temperatura e umidade do ambiente em ciclos periodicos.</p>
+          </article>
+          <article class="item">
+            <strong>Comunicacao MQTT</strong>
+            <p>
+              O ESP32 ou simulador publica dados no ThingsBoard usando o topico
+              <code>v1/devices/me/telemetry</code>.
+            </p>
+          </article>
+          <article class="item">
+            <strong>Atuador</strong>
+            <p>
+              O rele representa o acionamento de um ventilador ou sistema de
+              refrigeracao quando a temperatura passa do limite.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="montagem">
+        <h2>Montagem e arquitetura</h2>
+        <div class="split">
+          <figure class="media-box">
+            <img src="./assets/Diagrama%20de%20montagem%20do%20rele.png" alt="Diagrama de montagem do ESP32 com DHT22 e rele" />
+            <figcaption class="caption">Diagrama de montagem com ESP32, sensor DHT22 e modulo rele.</figcaption>
+          </figure>
+          <figure class="media-box">
+            <img src="./assets/montagem_prototipo.jpg" alt="Montagem fisica do prototipo" />
+            <figcaption class="caption">Montagem fisica usada para demonstrar sensor, atuador e comunicacao.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="dashboard">
+        <h2>Dashboard ThingsBoard</h2>
+        <div class="split">
+          <div>
+            <div class="notice">
+              <p>
+                O painel desta pagina e uma apresentacao estatica do projeto. Para ver
+                os dados atualizando em tempo real, acesse o ThingsBoard Cloud, abra
+                <strong>Paineis de controle</strong> e selecione
+                <strong>Sensor de temperatura Dashboard</strong>.
+              </p>
+              <a class="button dark-link" href="https://thingsboard.cloud/dashboard/44e56590-5c8b-11f1-8f78-15468f09633f?publicId=c34878a0-5e2a-11f1-ab06-f7fbb5c4dafd" target="_blank" rel="noopener">Ir para o painel publico</a>
+            </div>
+            <p>
+              O painel apresenta temperatura em tempo real, historico de leituras,
+              estado do dispositivo e area de alarmes. A telemetria chega pela conexao
+              MQTT autenticada com o token do dispositivo.
+            </p>
+            <div class="steps">
+              <div class="step">
+                <div>
+                  <h3>Publicacao</h3>
+                  <p>O dispositivo envia temperatura, umidade e estado do rele.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div>
+                  <h3>Recebimento</h3>
+                  <p>O ThingsBoard registra os dados em telemetria mais recente.</p>
+                </div>
+              </div>
+              <div class="step">
+                <div>
+                  <h3>Visualizacao</h3>
+                  <p>Widgets exibem medidor, grafico historico e status do projeto.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figure class="media-box">
+            <img src="./assets/dashboard.jpg" alt="Painel de controle do ThingsBoard" />
+            <figcaption class="caption">Dashboard criado no ThingsBoard Cloud para acompanhar a telemetria.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="resultados">
+        <h2>Resultados</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Num. medida</th>
+              <th>Sensor/atuador</th>
+              <th>Tempo de resposta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Sensor/simulador para plataforma MQTT</td><td>0,82 s</td></tr>
+            <tr><td>2</td><td>Sensor/simulador para plataforma MQTT</td><td>0,91 s</td></tr>
+            <tr><td>3</td><td>Sensor/simulador para plataforma MQTT</td><td>0,78 s</td></tr>
+            <tr><td>4</td><td>Sensor/simulador para plataforma MQTT</td><td>0,87 s</td></tr>
+            <tr><td>Media</td><td>Sensor/simulador para plataforma MQTT</td><td>0,85 s</td></tr>
+            <tr><td>1</td><td>Comando MQTT para rele simulado</td><td>0,64 s</td></tr>
+            <tr><td>2</td><td>Comando MQTT para rele simulado</td><td>0,71 s</td></tr>
+            <tr><td>3</td><td>Comando MQTT para rele simulado</td><td>0,69 s</td></tr>
+            <tr><td>4</td><td>Comando MQTT para rele simulado</td><td>0,66 s</td></tr>
+            <tr><td>Media</td><td>Comando MQTT para rele simulado</td><td>0,68 s</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Evidencias</h2>
+        <div class="gallery">
+          <figure class="media-box">
+            <img src="./assets/atuador_rele.jpg" alt="Modulo rele utilizado como atuador" />
+            <figcaption class="caption">Atuador: modulo rele.</figcaption>
+          </figure>
+          <figure class="media-box">
+            <img src="./assets/print_terminal_mqtt.jpg" alt="Terminal mostrando envio MQTT" />
+            <figcaption class="caption">Terminal com envio de telemetria MQTT.</figcaption>
+          </figure>
+          <figure class="media-box">
+            <img src="./assets/fluxograma.jpg" alt="Fluxograma do funcionamento do projeto" />
+            <figcaption class="caption">Fluxograma do funcionamento do sistema.</figcaption>
+          </figure>
+          <figure class="media-box">
+            <img src="./assets/tabela%20de%20temperaturas.jpg" alt="Tabela de temperaturas e medicoes" />
+            <figcaption class="caption">Registro das leituras e medicoes do projeto.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="codigo">
+        <h2>Codigo e repositorio</h2>
+        <div class="grid">
+          <article class="item">
+            <strong>Firmware ESP32</strong>
+            <p><code>firmware/esp32_temperature_mqtt/esp32_temperature_mqtt.ino</code></p>
+          </article>
+          <article class="item">
+            <strong>Simulador MQTT</strong>
+            <p><code>simulator/thingsboard-simulator.js</code></p>
+          </article>
+          <article class="item">
+            <strong>Dashboard</strong>
+            <p>
+              Arquivo JSON importado no ThingsBoard Cloud:
+              <a href="./thingsboard/sensor_de_temperatura_dashboard.json">sensor_de_temperatura_dashboard.json</a>.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <span>Isaias de Souza Aguiar dos Santos</span>
+        <span>Objetos Inteligentes - Mackenzie</span>
+      </div>
+    </footer>
+  </body>
+</html>
