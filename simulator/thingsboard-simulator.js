@@ -34,7 +34,16 @@ if (!config.token) {
 let temperature = config.tempStart;
 let humidity = 58;
 let relay = false;
-let trend = 0.35;
+let sampleIndex = 0;
+
+const temperatureSequence = [
+  24.2,
+  24.8,
+  25.4,
+  26.1,
+  26.8,
+  25.2
+];
 
 const client = mqtt.connect({
   host: config.host,
@@ -45,11 +54,9 @@ const client = mqtt.connect({
 });
 
 function updateEnvironment() {
-  temperature += trend + (Math.random() - 0.5) * 0.4;
-  humidity += (Math.random() - 0.5) * 1.2;
-
-  if (temperature >= 31) trend = -0.45;
-  if (temperature <= 23) trend = 0.35;
+  temperature = temperatureSequence[sampleIndex % temperatureSequence.length];
+  humidity = 58 + Math.sin(sampleIndex / 2) * 2;
+  sampleIndex += 1;
 
   if (temperature >= config.tempLimitOn) relay = true;
   if (temperature <= config.tempLimitOff) relay = false;
@@ -65,6 +72,7 @@ function publishTelemetry() {
     humidity: Number(humidity.toFixed(2)),
     relay,
     source: "simulator",
+    sample: sampleIndex,
   };
 
   client.publish("v1/devices/me/telemetry", JSON.stringify(payload), { qos: 1 });
@@ -79,7 +87,9 @@ function handleRpc(topic, messageBuffer) {
 
   try {
     const rpc = JSON.parse(message);
-    if (rpc.method === "setRelay" || rpc.method === "setGpio") {
+    if (rpc.method === "getRelay" || rpc.method === "getState") {
+      // Apenas responde com o estado atual.
+    } else if (rpc.method === "setRelay" || rpc.method === "setState" || rpc.method === "setGpio") {
       if (typeof rpc.params === "boolean") {
         relay = rpc.params;
       } else if (typeof rpc.params === "object" && rpc.params !== null) {
@@ -92,7 +102,7 @@ function handleRpc(topic, messageBuffer) {
     console.error(`[rpc] payload invalido: ${error.message}`);
   }
 
-  const response = JSON.stringify({ relay });
+  const response = JSON.stringify(relay);
   client.publish(`v1/devices/me/rpc/response/${requestId}`, response, { qos: 1 });
   client.publish("v1/devices/me/telemetry", JSON.stringify({ relay }), { qos: 1 });
   console.log(`[rpc] response ${requestId}: ${response}`);
